@@ -1,0 +1,355 @@
+{
+  "info": {
+    "name": "CODTECH Task-2 – API Testing with Postman",
+    "_postman_id": "codtech-task2-api-testing",
+    "description": "RESTful API test collection covering Authentication and Data Retrieval using JSONPlaceholder & ReqRes APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url_reqres",       "value": "https://reqres.in/api",              "type": "string" },
+    { "key": "base_url_placeholder",  "value": "https://jsonplaceholder.typicode.com","type": "string" },
+    { "key": "auth_token",            "value": "",                                    "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "TC-01 Login – Valid Credentials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has token', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('token');",
+                  "  pm.collectionVariables.set('auth_token', json.token);",
+                  "});",
+                  "pm.test('Response time < 3000ms', () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url_reqres}}/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"eve.holt@reqres.in\",\n  \"password\": \"cityslicka\"\n}"
+            }
+          }
+        },
+        {
+          "name": "TC-02 Login – Missing Password (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error message returned', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('error');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url_reqres}}/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"eve.holt@reqres.in\"\n}"
+            }
+          }
+        },
+        {
+          "name": "TC-03 Register – Valid User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has id and token', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('id');",
+                  "  pm.expect(json).to.have.property('token');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url_reqres}}/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"eve.holt@reqres.in\",\n  \"password\": \"pistol\"\n}"
+            }
+          }
+        },
+        {
+          "name": "TC-04 Register – Missing Email (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error message present', () => {",
+                  "  pm.expect(pm.response.json()).to.have.property('error');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url_reqres}}/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"pistol\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Data Retrieval – Users",
+      "item": [
+        {
+          "name": "TC-05 GET All Users (page 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has data array', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('data');",
+                  "  pm.expect(json.data).to.be.an('array').and.not.empty;",
+                  "});",
+                  "pm.test('Each user has id, email, first_name', () => {",
+                  "  pm.response.json().data.forEach(u => {",
+                  "    pm.expect(u).to.have.all.keys('id','email','first_name','last_name','avatar');",
+                  "  });",
+                  "});",
+                  "pm.test('Content-Type is JSON', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url_reqres}}/users?page=1", "query": [{ "key": "page", "value": "1" }] }
+          }
+        },
+        {
+          "name": "TC-06 GET Single User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('User id is 2', () => {",
+                  "  pm.expect(pm.response.json().data.id).to.eql(2);",
+                  "});",
+                  "pm.test('Has support object', () => {",
+                  "  pm.expect(pm.response.json()).to.have.property('support');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url_reqres}}/users/2"
+          }
+        },
+        {
+          "name": "TC-07 GET User – Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Body is empty object', () => {",
+                  "  pm.expect(pm.response.json()).to.eql({});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url_reqres}}/users/9999"
+          }
+        },
+        {
+          "name": "TC-08 POST Create User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Has id and createdAt', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('id');",
+                  "  pm.expect(json).to.have.property('createdAt');",
+                  "});",
+                  "pm.test('Name matches request', () => {",
+                  "  pm.expect(pm.response.json().name).to.eql('John Doe');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url_reqres}}/users",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"job\": \"QA Engineer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "TC-09 PUT Update User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('updatedAt present', () => {",
+                  "  pm.expect(pm.response.json()).to.have.property('updatedAt');",
+                  "});",
+                  "pm.test('Job updated', () => {",
+                  "  pm.expect(pm.response.json().job).to.eql('Senior QA Engineer');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url_reqres}}/users/2",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"job\": \"Senior QA Engineer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "TC-10 DELETE User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204 No Content', () => pm.response.to.have.status(204));",
+                  "pm.test('Body is empty', () => {",
+                  "  pm.expect(pm.response.text()).to.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url_reqres}}/users/2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📝 Data Retrieval – Posts",
+      "item": [
+        {
+          "name": "TC-11 GET All Posts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns 100 posts', () => {",
+                  "  pm.expect(pm.response.json().length).to.eql(100);",
+                  "});",
+                  "pm.test('Each post has required fields', () => {",
+                  "  pm.response.json().slice(0,5).forEach(p => {",
+                  "    pm.expect(p).to.have.all.keys('userId','id','title','body');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url_placeholder}}/posts"
+          }
+        },
+        {
+          "name": "TC-12 GET Post by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Post id is 1', () => {",
+                  "  pm.expect(pm.response.json().id).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url_placeholder}}/posts/1"
+          }
+        },
+        {
+          "name": "TC-13 GET Comments for Post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Comments array not empty', () => {",
+                  "  pm.expect(pm.response.json()).to.be.an('array').and.not.empty;",
+                  "});",
+                  "pm.test('Each comment has email field', () => {",
+                  "  pm.response.json().forEach(c => pm.expect(c).to.have.property('email'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url_placeholder}}/posts/1/comments"
+          }
+        }
+      ]
+    }
+  ]
+}
