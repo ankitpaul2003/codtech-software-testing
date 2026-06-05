@@ -93,3 +93,29 @@ Security testing (Task 3) is performed **only** on intentionally vulnerable demo
 ---
 
 *CODTECH IT Solutions Internship – Software Testing Domain*
+
+*COMPANY*: CODTECH IT SOLUTIONS
+
+*NAME*: ANKIT PAUL
+
+*INTERN ID*: CTIS9606
+
+*DOMAIN*: SOFTWARE TESTING
+
+*DURATION*: 4 WEEKS
+
+*MENTOR*: NEELA SANTHOSH
+
+Task Descriptions
+
+Task 1 – Test Automation Using Selenium WebDriver
+This task involves automating browser-based testing using Selenium WebDriver with Python. The script was written in VS Code and targets the public demo site the-internet.herokuapp.com. Selenium's ChromeDriver is used to simulate real user interactions like login, logout, dropdown selection, and checkbox toggling. The test suite contains 10 automated test cases with pass/fail reporting saved as a JSON file. Libraries used include selenium, WebDriverWait, and expected_conditions.
+
+Task 2 – API Testing with Postman
+This task uses Postman to test RESTful APIs from ReqRes.in and JSONPlaceholder. The collection was built inside Postman's GUI editor and covers 13 test cases across authentication, GET/POST/PUT/PATCH/DELETE operations, and response validation. JavaScript-based Postman Test Scripts validate status codes, response structure, headers, and response times. The collection is exported as a .json file for easy import and sharing.
+
+Task 3 – Security Testing
+This task uses Python (written in VS Code) with the requests library to test for SQL Injection, Reflected XSS, DOM-based XSS, missing HTTP security headers, and sensitive path exposure. The target is demo.testfire.net, a legally provided IBM security demo app. Findings are documented against the OWASP Top 10 standard with severity ratings and mitigation steps.
+
+Task 4 – Load Testing with Gatling
+This task uses Gatling (Scala DSL) written in IntelliJ IDEA to simulate four load profiles — Ramp-Up, Spike, Stress, and Soak tests — against the demo application. Gatling's built-in assertions validate response time thresholds and error rate limits. Results are auto-generated as an HTML performance report by Gatling's reporting engine.
